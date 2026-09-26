@@ -1,5 +1,6 @@
 set_option autoImplicit false
 
+-- Show that function composition is legal.
 def M := λ α : Type ↦ λ β : Type ↦ λ γ : Type ↦ λ f : α → β ↦ λ g : β -> γ ↦ λ x : α ↦ g (f x)
 #check (M)
 
