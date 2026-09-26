@@ -1,0 +1,10 @@
+name = "TypeTheory"
+version = "0.1.0"
+defaultTargets = ["typetheory"]
+
+[[lean_lib]]
+name = "TypeTheory"
+
+[[lean_exe]]
+name = "typetheory"
+root = "Main"
