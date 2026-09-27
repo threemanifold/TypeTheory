@@ -2,18 +2,6 @@ set_option autoImplicit false
 -- while holes remain, bound names are "unused"; do not warn about that
 set_option linter.unusedVariables false
 
-/-! # Exercise 3.2, top-down
-
-Same term as in `bottom-up.lean`, but now we start from the *type* and
-work outside-in.  At each step we read one more constructor of the term,
-decide which rule must have produced it, and write down the corresponding
-piece of the type.  What we do not know yet stays a hole `_`.
-
-Each `example := (M : T)` line is a checked claim "M has a type of shape T".
-Lean stays silent when the claim is consistent and complains when it is not,
-but it never shows you what it put in the holes.  If you want to peek,
-change `example :=` to `#check`.
--/
 
 def M := λ α : Type ↦ λ β : Type ↦ λ γ : Type ↦ λ f : α → β ↦ λ g : β -> γ ↦ λ x : α ↦ g (f x)
 
@@ -26,7 +14,6 @@ example := (M : _)
 -- context α : *.  That body is the new, smaller problem.
 example := (M : ∀ α : Type, _)
 
--- Step 2.  Your turn: the body starts with `λ β : Type ↦ …`.
 example := (M : ∀ α β : Type, _)
 example := (M : ∀ α β γ : Type, _)
 example := (M : ∀ α β γ : Type, (α → β) → _)
