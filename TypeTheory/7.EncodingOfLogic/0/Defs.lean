@@ -6,3 +6,5 @@ def DN := ∀ α : Prop, negation (negation α) → α
 #check negation
 #check ET
 #check DN
+
+#check (∀ a : Type, a) -- This behaves differently than absurdity
