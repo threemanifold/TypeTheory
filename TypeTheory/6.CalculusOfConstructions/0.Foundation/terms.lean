@@ -64,4 +64,14 @@ def Context.toString (Γ : Context) : String :=
 
 instance : ToString Context := ⟨Context.toString⟩
 
+
+def Term.subst (M : Term) (x : String) (N : Term) : Term :=
+  -- This function assumes Barendregt convention: bound variables have distinct names different then all the free ones.
+  match M with
+  | .sort s => .sort s
+  | .var y => if y = x then N else .var y
+  | .pi y A B => .pi y (A.subst x N) (B.subst x N)
+  | .app A B => .app (A.subst x N) (B.subst x N)
+  | .lam y A B => .lam y (A.subst x N) (B.subst x N)
+
 end LambdaC

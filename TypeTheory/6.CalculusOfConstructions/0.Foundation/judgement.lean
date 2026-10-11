@@ -30,21 +30,33 @@ inductive Judgement : Context → Term → Term → Prop where
   | sort :
       Judgement [] (.sort .star) (.sort .box)
   /-- (var)    Γ ⊢ A : s  ⟹  Γ, x:A ⊢ x : A      (x fresh in Γ) -/
-  | var {Γ : Context} {A : Term} {s : Sort'} (x : String) :
-      Judgement Γ A (.sort s) →
-      x ∉ Γ.dom →
+  | var {Γ : Context} {A : Term} {s : Sort'} (x : String)
+      (hA : Judgement Γ A (.sort s))
+      (fresh : x ∉ Γ.dom) :
       Judgement ((x, A) :: Γ) (.var x) A
   /-- (weak)   Γ ⊢ A : B,  Γ ⊢ C : s  ⟹  Γ, x:C ⊢ A : B      (x fresh in Γ) -/
-  | weak {Γ : Context} {A B C : Term} {s : Sort'} (x : String) :
-      Judgement Γ A B →
-      Judgement Γ C (.sort s) →
-      x ∉ Γ.dom →
+  | weak {Γ : Context} {A B C : Term} {s : Sort'} (x : String)
+      (hA : Judgement Γ A B)
+      (hC : Judgement Γ C (.sort s))
+      (fresh : x ∉ Γ.dom) :
       Judgement ((x, C) :: Γ) A B
   /-- (form)   Γ ⊢ A : s₁,  Γ, x:A ⊢ B : s₂  ⟹  Γ ⊢ Πx:A. B : s₂ -/
-  | form {Γ : Context} {A B : Term} {s₁ s₂ : Sort'} (x : String) :
-      Judgement Γ A (.sort s₁) →
-      Judgement ((x, A) :: Γ) B (.sort s₂) →
+  | form {Γ : Context} {A B : Term} {s₁ s₂ : Sort'} (x : String)
+      (hA : Judgement Γ A (.sort s₁))
+      (hB : Judgement ((x, A) :: Γ) B (.sort s₂)) :
       Judgement Γ (.pi x A B) (.sort s₂)
+
+  /-- (appl) Γ ⊢ M : Πx:A.B-,  Γ ⊢ N : A  ⟹  Γ ⊢ MN : B[x:=N] -/
+  | appl {Γ : Context} {M N A B : Term} (x : String)
+      (hM : Judgement Γ M (.pi x A B))
+      (hN : Judgement Γ N A) :
+      Judgement Γ (.app M N) (B.subst x N)
+
+  /-- (abst) Γ, x : A ⊢ M : B,  Γ ⊢ Πx:A.B : s  ⟹ Γ ⊢ λx:A.M : Πx:A.B-/
+  | abst {Γ : Context} {M A B : Term} {s : Sort'} (x : String)
+      (hPi : Judgement Γ (.pi x A B) (.sort s))
+      (hM : Judgement ((x, A) :: Γ) M B) :
+      Judgement Γ (.lam x A M) (.pi x A B)
 
 #check Judgement
 #check Judgement [] (.sort .star) (.sort .box)
