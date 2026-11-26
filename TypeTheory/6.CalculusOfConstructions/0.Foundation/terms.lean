@@ -49,7 +49,9 @@ def Sort'.toString : Sort' → String
 def Term.toString : Term → String
   | .sort s     => s.toString
   | .var x      => x
-  | .pi x A B   => s!"(Π{x}:{A.toString}. {B.toString})"
+  | .pi x A B   =>
+      if x.startsWith "_" then s!"({A.toString} → {B.toString})"       -- dummy binder: an arrow
+      else s!"(Π{x}:{A.toString}. {B.toString})"
   | .lam x A M  => s!"(λ{x}:{A.toString}. {M.toString})"
   | .app M N    => s!"({M.toString} {N.toString})"
 
